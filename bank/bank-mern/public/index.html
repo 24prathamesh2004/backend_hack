@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bank Admin Panel</title>
+</head>
+<body>
+  <h2>Bank Admin Panel</h2>
+
+  <!-- Create Customer -->
+  <h3>Create Customer</h3>
+  <input id="cName" placeholder="Name" />
+  <input id="cEmail" placeholder="Email" />
+  <input id="cPhone" placeholder="Phone" />
+  <button onclick="createCustomer()">Create</button>
+  <pre id="createCustomerRes"></pre>
+
+  <!-- List Customers -->
+  <h3>All Customers</h3>
+  <button onclick="listCustomers()">Load</button>
+  <pre id="listCustomersRes"></pre>
+
+  <!-- Open Account -->
+  <h3>Open Account</h3>
+  <input id="accNum" placeholder="Account Number" />
+  <input id="custId" placeholder="Customer ID (MongoDB _id)" />
+  <button onclick="openAccount()">Open</button>
+  <pre id="openAccRes"></pre>
+
+  <!-- Check Balance -->
+  <h3>Check Balance</h3>
+  <input id="balAcc" placeholder="Account Number" />
+  <button onclick="checkBalance()">Check</button>
+  <pre id="balRes"></pre>
+
+  <!-- Deposit -->
+  <h3>Deposit</h3>
+  <input id="depAcc" placeholder="Account Number" />
+  <input id="depAmt" placeholder="Amount" type="number" />
+  <button onclick="deposit()">Deposit</button>
+  <pre id="depRes"></pre>
+
+  <!-- Withdraw -->
+  <h3>Withdraw</h3>
+  <input id="wdAcc" placeholder="Account Number" />
+  <input id="wdAmt" placeholder="Amount" type="number" />
+  <button onclick="withdraw()">Withdraw</button>
+  <pre id="wdRes"></pre>
+
+  <!-- Transfer -->
+  <h3>Transfer</h3>
+  <input id="tfFrom" placeholder="From Account" />
+  <input id="tfTo" placeholder="To Account" />
+  <input id="tfAmt" placeholder="Amount" type="number" />
+  <button onclick="transfer()">Transfer</button>
+  <pre id="tfRes"></pre>
+
+  <!-- Recent Transactions -->
+  <h3>Recent Transactions (last 10)</h3>
+  <input id="txnAcc" placeholder="Account Number" />
+  <button onclick="getTransactions()">Load</button>
+  <pre id="txnRes"></pre>
+
+  <script>
+    const show = (id, data) => document.getElementById(id).textContent = JSON.stringify(data, null, 2);
+
+    async function createCustomer() {
+      const res = await fetch('/api/customers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('cName').value,
+          email: document.getElementById('cEmail').value,
+          phone: document.getElementById('cPhone').value
+        })
+      });
+      show('createCustomerRes', await res.json());
+    }
+
+    async function listCustomers() {
+      const res = await fetch('/api/customers');
+      show('listCustomersRes', await res.json());
+    }
+
+    async function openAccount() {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          acc_num: document.getElementById('accNum').value,
+          customer_id: document.getElementById('custId').value
+        })
+      });
+      show('openAccRes', await res.json());
+    }
+
+    async function checkBalance() {
+      const acc = document.getElementById('balAcc').value;
+      const res = await fetch(`/api/accounts/${acc}/balance`);
+      show('balRes', await res.json());
+    }
+
+    async function deposit() {
+      const res = await fetch('/api/accounts/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          acc_num: document.getElementById('depAcc').value,
+          amount: parseFloat(document.getElementById('depAmt').value)
+        })
+      });
+      show('depRes', await res.json());
+    }
+
+    async function withdraw() {
+      const res = await fetch('/api/accounts/withdraw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          acc_num: document.getElementById('wdAcc').value,
+          amount: parseFloat(document.getElementById('wdAmt').value)
+        })
+      });
+      show('wdRes', await res.json());
+    }
+
+    async function transfer() {
+      const res = await fetch('/api/accounts/transfer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from_acc: document.getElementById('tfFrom').value,
+          to_acc: document.getElementById('tfTo').value,
+          amount: parseFloat(document.getElementById('tfAmt').value)
+        })
+      });
+      show('tfRes', await res.json());
+    }
+
+    async function getTransactions() {
+      const acc = document.getElementById('txnAcc').value;
+      const res = await fetch(`/api/accounts/${acc}/transactions`);
+      show('txnRes', await res.json());
+    }
+  </script>
+</body>
+</html>
